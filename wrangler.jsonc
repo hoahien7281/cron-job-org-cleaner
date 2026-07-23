@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cron-job-org-cleaner",
+  "main": "src/index.ts",
+  // Keep this at (or after) today's date when you deploy.
+  "compatibility_date": "2026-07-07",
+
+  // Runs once a day at 03:00 UTC by default.
+  // Change anytime after deploy in the Cloudflare dashboard:
+  // Workers & Pages → cron-job-org-cleaner → Settings → Triggers → Cron Triggers.
+  // (No redeploy needed to change the schedule from the dashboard.)
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+
+  // Storage for your configuration + run history.
+  // The Deploy-to-Cloudflare button provisions this automatically.
+  // If you deploy manually with `wrangler deploy`, first run:
+  //   npx wrangler kv namespace create CONFIG_KV
+  // and paste the returned id below.
+  "kv_namespaces": [
+    {
+      "binding": "CONFIG_KV",
+      "id": "efac2f8b000c422aadc4f34e9e9d932d"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+}

@@ -1,0 +1,13 @@
+# Copy this file to .dev.vars for local development (wrangler dev).
+# In production these are set as Worker secrets — either automatically by the
+# "Deploy to Cloudflare" button (it will prompt you for both values), or
+# manually with:
+#   npx wrangler secret put CRON_JOB_ORG_API_KEY
+#   npx wrangler secret put ADMIN_TOKEN
+
+# Your cron-job.org API key: Console -> Settings -> API key
+CRON_JOB_ORG_API_KEY=your-cron-job-org-api-key
+
+# A password you invent to protect this Worker's dashboard/API.
+# Generate one with: openssl rand -hex 24
+ADMIN_TOKEN=change-me-to-a-long-random-string

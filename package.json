@@ -1,0 +1,26 @@
+{
+  "name": "cron-job-org-cleaner",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "kv:create": "wrangler kv namespace create CONFIG_KV"
+  },
+  "devDependencies": {
+    "wrangler": "^4.24.0",
+    "typescript": "^5.5.4",
+    "@cloudflare/workers-types": "^4.20250709.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "CRON_JOB_ORG_API_KEY": {
+        "description": "Your cron-job.org API key. Get it from the cron-job.org Console → Settings → API key."
+      },
+      "ADMIN_TOKEN": {
+        "description": "A password you invent to protect the dashboard/API of this Worker. Use a long random string, e.g. output of `openssl rand -hex 24`."
+      }
+    }
+  }
+}
