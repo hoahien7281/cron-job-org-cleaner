@@ -1,6 +1,3 @@
-// Minimal client for the cron-job.org REST API.
-// Docs: https://docs.cron-job.org/rest-api.html
-
 const API_BASE = "https://api.cron-job.org";
 
 export interface CronJobOrgJob {
@@ -10,6 +7,15 @@ export interface CronJobOrgJob {
   url: string;
   lastStatus?: number;
   lastExecution?: number;
+}
+
+export interface DeleteResult {
+  jobId: number;
+  success: boolean;
+  httpStatus: number;
+  httpStatusText: string;
+  responseBody: string;
+  error?: string;
 }
 
 export class CronJobOrgClient {
@@ -31,15 +37,32 @@ export class CronJobOrgClient {
     return data.jobs ?? [];
   }
 
-  async deleteJob(jobId: number): Promise<void> {
+  async deleteJob(jobId: number): Promise<DeleteResult> {
     const res = await fetch(`${API_BASE}/jobs/${jobId}`, {
       method: "DELETE",
       headers: this.headers(),
     });
-    // 404 = already gone, treat as success (idempotent delete).
-    if (!res.ok && res.status !== 404) {
-      throw new Error(`cron-job.org: delete job ${jobId} failed (${res.status}) ${await safeText(res)}`);
+    const body = await safeText(res);
+
+    // 200 = success, 404 = already gone (idempotent)
+    if (res.ok || res.status === 404) {
+      return {
+        jobId,
+        success: true,
+        httpStatus: res.status,
+        httpStatusText: res.statusText,
+        responseBody: body,
+      };
     }
+
+    return {
+      jobId,
+      success: false,
+      httpStatus: res.status,
+      httpStatusText: res.statusText,
+      responseBody: body,
+      error: `HTTP ${res.status}: ${body}`,
+    };
   }
 }
 

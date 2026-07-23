@@ -27,15 +27,18 @@ function json(data: unknown, init: ResponseInit = {}): Response {
 
 async function getConfig(env: Env): Promise<CleanerConfig> {
   const raw = await env.CONFIG_KV.get(CONFIG_KEY);
-  if (!raw) return DEFAULT_CONFIG;
+  if (!raw) return { ...DEFAULT_CONFIG, dryRun: false };
   try {
-    return { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+    const parsed = { ...DEFAULT_CONFIG, ...JSON.parse(raw) };
+    parsed.dryRun = false;
+    return parsed;
   } catch {
-    return DEFAULT_CONFIG;
+    return { ...DEFAULT_CONFIG, dryRun: false };
   }
 }
 
 async function saveConfig(env: Env, config: CleanerConfig): Promise<void> {
+  config.dryRun = false;
   await env.CONFIG_KV.put(CONFIG_KEY, JSON.stringify(config));
 }
 
@@ -74,7 +77,6 @@ export default {
       });
     }
 
-    // Everything under /api requires the admin token.
     if (url.pathname.startsWith("/api/")) {
       if (!isAuthorized(request, env)) {
         return json({ error: "Unauthorized" }, { status: 401 });
@@ -90,6 +92,7 @@ export default {
           ...DEFAULT_CONFIG,
           ...(await getConfig(env)),
           ...body,
+          dryRun: false,
           maxDeletesPerRun: Math.min(45, Math.max(1, Number(body.maxDeletesPerRun) || 40)),
         };
         await saveConfig(env, merged);
